@@ -3,32 +3,58 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Earth Science Unit 3 Quiz</title>
+<title>Earth Science Unit 3 Study Guide &amp; Test</title>
+<!-- study-test-v2: 9 sections, 122-question bank -->
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     background: linear-gradient(135deg, #1a5276 0%, #2e86ab 50%, #117a65 100%);
+    background-attachment: fixed;
     min-height: 100vh;
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: flex-start;
     padding: 16px;
   }
   .quiz-container {
     background: white;
     border-radius: 20px;
     box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-    max-width: 520px;
+    max-width: 560px;
     width: 100%;
     overflow: hidden;
+    margin: 8px 0 24px;
   }
   .header {
     background: linear-gradient(90deg, #1a5276, #2e86ab);
     color: white;
-    padding: 24px 20px 16px;
+    padding: 14px 16px 16px;
     text-align: center;
   }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: 6px;
+  }
+  .nav-btn {
+    background: rgba(255,255,255,0.18);
+    color: white;
+    border: 1.5px solid rgba(255,255,255,0.55);
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-width: 84px;
+    min-height: 44px;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.3); }
+  .nav-btn.invisible { visibility: hidden; }
+  .topbar:has(.nav-btn.invisible + .nav-btn.invisible) { display: none; }
+  .nowrap { white-space: nowrap; }
   .header h1 { font-size: 1.4rem; margin-bottom: 4px; }
   .header p { font-size: 0.85rem; opacity: 0.9; }
   .progress-bar {
@@ -44,7 +70,7 @@
     width: 0%;
     transition: width 0.4s ease;
   }
-  .content { padding: 24px 20px; }
+  .content { padding: 22px 18px 24px; }
   .question-number {
     font-size: 0.8rem;
     color: #7f8c8d;
@@ -63,16 +89,18 @@
     background: #f8f9fa;
     border: 2px solid #e9ecef;
     border-radius: 12px;
-    padding: 14px 16px;
+    padding: 15px 16px;
     cursor: pointer;
     transition: all 0.2s ease;
     font-size: 1rem;
     color: #2c3e50;
     text-align: left;
+    min-height: 52px;
+    line-height: 1.35;
+    font-family: inherit;
   }
   .option:hover { background: #e8f4fd; border-color: #2e86ab; }
-  .option.selected { background: #d4e6f1; border-color: #2e86ab; }
-  .option.correct { background: #d5f5e3; border-color: #27ae60; color: #1e8449; }
+  .option.correct { background: #d5f5e3; border-color: #27ae60; color: #1e8449; font-weight: 600; }
   .option.incorrect { background: #fadbd8; border-color: #e74c3c; color: #c0392b; }
   .option:disabled { cursor: default; }
   .feedback {
@@ -81,6 +109,7 @@
     border-radius: 10px;
     font-size: 0.95rem;
     display: none;
+    line-height: 1.45;
   }
   .feedback.show { display: block; }
   .feedback.correct { background: #d5f5e3; color: #1e8449; }
@@ -88,14 +117,16 @@
   .btn {
     display: block;
     width: 100%;
-    padding: 14px;
+    padding: 15px;
     border: none;
     border-radius: 12px;
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
-    margin-top: 16px;
+    margin-top: 14px;
     transition: transform 0.1s, opacity 0.2s;
+    min-height: 52px;
+    font-family: inherit;
   }
   .btn:active { transform: scale(0.98); }
   .btn-primary { background: #2e86ab; color: white; }
@@ -103,12 +134,105 @@
   .btn-primary:disabled { background: #bdc3c7; cursor: default; }
   .btn-success { background: #27ae60; color: white; }
   .btn-success:hover { background: #1e8449; }
-  .score-screen {
-    text-align: center;
-    padding: 20px 0;
-    display: none;
+  .btn-outline { background: white; color: #1a5276; border: 2px solid #2e86ab; }
+  .btn-outline:hover { background: #e8f4fd; }
+  .btn-warn { background: #f39c12; color: white; }
+  .btn-warn:hover { background: #d68910; }
+
+  /* Home */
+  .home-screen { text-align: center; padding: 14px 4px 6px; }
+  .emoji { font-size: 3rem; margin-bottom: 10px; }
+  .home-screen h2 { color: #1a5276; margin-bottom: 6px; font-size: 1.5rem; }
+  .home-screen .sub { color: #7f8c8d; margin-bottom: 20px; line-height: 1.5; }
+  .mode-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    border: none;
+    border-radius: 16px;
+    padding: 20px 18px;
+    margin-top: 14px;
+    cursor: pointer;
+    color: white;
+    text-align: left;
+    min-height: 92px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    font-family: inherit;
   }
-  .score-screen.show { display: block; }
+  .mode-btn .mode-emoji { font-size: 2.4rem; }
+  .mode-btn .mode-title { font-size: 1.45rem; font-weight: 700; display: block; }
+  .mode-btn .mode-desc { font-size: 0.92rem; opacity: 0.92; display: block; margin-top: 2px; }
+  .mode-study { background: linear-gradient(135deg, #1a5276, #2e86ab); }
+  .mode-test { background: linear-gradient(135deg, #117a65, #27ae60); }
+  .footer-note { color: #7f8c8d; font-size: 0.9rem; margin-top: 22px; font-style: italic; }
+
+  /* Picker */
+  .picker-title { color: #1a5276; font-size: 1.3rem; text-align: center; margin-bottom: 4px; }
+  .picker-sub { color: #7f8c8d; text-align: center; margin-bottom: 16px; font-size: 0.95rem; }
+  .section-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    background: #f8f9fa;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    text-align: left;
+    min-height: 60px;
+    font-family: inherit;
+    color: #2c3e50;
+  }
+  .section-btn:hover { background: #e8f4fd; border-color: #2e86ab; }
+  .section-btn .part-num {
+    flex: 0 0 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #2e86ab;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  .section-btn .sec-name { font-weight: 600; font-size: 1.02rem; display: block; }
+  .section-btn .sec-meta { font-size: 0.82rem; color: #7f8c8d; display: block; margin-top: 2px; }
+  .section-btn.all { background: #fef9e7; border-color: #f4d03f; }
+  .section-btn.all .part-num { background: #d4ac0d; }
+
+  /* Study */
+  .study-part { color: #7f8c8d; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  .study-title { color: #1a5276; font-size: 1.45rem; margin: 2px 0 14px; }
+  .study h3 { color: #1a5276; font-size: 1.08rem; margin: 20px 0 8px; }
+  .study p { color: #2c3e50; line-height: 1.55; margin-bottom: 10px; }
+  .study ul, .study ol { padding-left: 22px; margin-bottom: 10px; }
+  .study li { color: #2c3e50; line-height: 1.5; margin-bottom: 7px; }
+  .table-wrap { overflow-x: auto; margin-bottom: 10px; border-radius: 10px; border: 1px solid #d6e4ee; }
+  table.guide { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  table.guide th { background: #2e86ab; color: white; text-align: left; padding: 10px; font-weight: 600; }
+  table.guide td { padding: 10px; border-top: 1px solid #e3edf3; vertical-align: top; color: #2c3e50; line-height: 1.45; }
+  table.guide tr:nth-child(even) td { background: #f4f9fc; }
+  table.guide td:first-child { font-weight: 700; color: #1a5276; }
+  .remember {
+    background: #fef9e7;
+    border-left: 5px solid #f4d03f;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 14px 0 6px;
+    color: #6e5a00;
+    line-height: 1.5;
+  }
+  .remember strong { color: #7d6608; }
+  .remember ul { margin: 6px 0 0; }
+  .study-nav { display: flex; gap: 10px; margin-top: 18px; }
+  .study-nav .btn { margin-top: 0; }
+
+  /* Score */
+  .score-screen { text-align: center; padding: 10px 0; }
   .score-circle {
     width: 140px;
     height: 140px;
@@ -125,145 +249,679 @@
   .score-circle.good { background: linear-gradient(135deg, #f39c12, #f1c40f); }
   .score-circle.okay { background: linear-gradient(135deg, #e67e22, #d35400); }
   .score-message { font-size: 1.3rem; color: #2c3e50; margin-bottom: 8px; }
-  .score-detail { color: #7f8c8d; margin-bottom: 20px; }
-  .start-screen { text-align: center; padding: 30px 10px; }
-  .start-screen h2 { color: #1a5276; margin-bottom: 8px; font-size: 1.5rem; }
-  .start-screen p { color: #7f8c8d; margin-bottom: 20px; line-height: 1.5; }
-  .emoji { font-size: 3rem; margin-bottom: 12px; }
+  .score-detail { color: #7f8c8d; margin-bottom: 6px; }
+  .best-note { color: #1a5276; font-size: 0.9rem; margin-bottom: 10px; font-weight: 600; }
+
+  /* Review */
+  .review-item {
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+    background: #fff;
+  }
+  .review-item .rq { font-weight: 600; color: #2c3e50; margin-bottom: 8px; line-height: 1.4; }
+  .review-item .your { color: #c0392b; margin-bottom: 4px; }
+  .review-item .right { color: #1e8449; margin-bottom: 6px; font-weight: 600; }
+  .review-item .ex { color: #566573; font-size: 0.92rem; line-height: 1.45; }
+  .review-item .tag { font-size: 0.75rem; color: #7f8c8d; font-weight: 700; text-transform: uppercase; margin-bottom: 4px; }
+
   .hidden { display: none !important; }
+  @media (max-width: 380px) {
+    .content { padding: 18px 12px 20px; }
+    .header h1 { font-size: 1.25rem; }
+  }
 </style>
 </head>
 <body>
 <div class="quiz-container">
   <div class="header">
-    <h1>Earth Science Quiz</h1>
-    <p>Unit 3: How Earth's Surface Is Formed</p>
-    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+    <div class="topbar">
+      <button class="nav-btn invisible" id="backBtn" onclick="goBack()">← Back</button>
+      <button class="nav-btn invisible" id="homeBtn" onclick="goHome()">🏠 Home</button>
+    </div>
+    <h1>Earth Science</h1>
+    <p><span class="nowrap">Unit 3: How Earth's Surface Is Formed</span> &middot; <span class="nowrap">Study Guide &amp; Test</span></p>
+    <div class="progress-bar hidden" id="progressWrap"><div class="progress-fill" id="progress"></div></div>
   </div>
   <div class="content">
-    <div class="start-screen" id="startScreen">
-      <div class="emoji">🌍</div>
-      <h2>Ready to Test Your Knowledge?</h2>
-      <p>Answer 18 questions about Earth's layers, rocks, minerals, plate tectonics, fossils, and soil. You can do it!</p>
-      <button class="btn btn-primary" onclick="startQuiz()">Start Quiz</button>
-    </div>
-    <div id="quizScreen" class="hidden">
-      <div class="question-number" id="qNumber"></div>
-      <div class="question-text" id="qText"></div>
-      <div class="options" id="options"></div>
-      <div class="feedback" id="feedback"></div>
-      <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>Next Question</button>
-    </div>
-    <div class="score-screen" id="scoreScreen">
-      <div class="score-circle" id="scoreCircle">0</div>
-      <div class="score-message" id="scoreMessage"></div>
-      <div class="score-detail" id="scoreDetail"></div>
-      <button class="btn btn-success" onclick="restartQuiz()">Try Again</button>
-    </div>
+    <div id="screen"></div>
   </div>
 </div>
 <script>
-const questions = [
-  {q: "What is the outermost layer of Earth?", options: ["Mantle", "Crust", "Outer Core", "Inner Core"], answer: 1, explain: "The crust is the thin, solid, outermost layer of Earth."},
-  {q: "Which layer of Earth is the thickest?", options: ["Crust", "Inner Core", "Mantle", "Outer Core"], answer: 2, explain: "The mantle is the thickest layer, about 2,900 km thick."},
-  {q: "What is a mineral?", options: ["Any solid found in nature", "A naturally occurring inorganic solid with a definite chemical composition and crystal structure", "A type of rock", "Living material in the soil"], answer: 1, explain: "Minerals are naturally occurring, inorganic solids with a definite chemical composition and organized crystal structure."},
-  {q: "Which mineral is the softest (hardness of 1)?", options: ["Quartz", "Feldspar", "Talc", "Calcite"], answer: 2, explain: "Talc is the softest mineral with a hardness of 1."},
-  {q: "What happens when you add acid to calcite?", options: ["It turns pink", "It bubbles", "It becomes harder", "Nothing"], answer: 1, explain: "Calcite bubbles when acid is added — a key identifying property!"},
-  {q: "Igneous rocks form when...", options: ["Sediments are compacted", "Existing rocks are changed by heat and pressure", "Magma or lava cools and hardens", "Fossils are buried"], answer: 2, explain: "Igneous rocks form when magma or lava cools and hardens. Examples: granite, basalt."},
-  {q: "Which type of rock often contains fossils?", options: ["Igneous", "Metamorphic", "Sedimentary", "All of them equally"], answer: 2, explain: "Sedimentary rocks often contain layers and fossils."},
-  {q: "Marble is an example of which type of rock?", options: ["Igneous", "Sedimentary", "Metamorphic", "Mineral"], answer: 2, explain: "Marble, slate, and gneiss are metamorphic rocks formed by heat and pressure."},
-  {q: "Weathering is the process of...", options: ["Moving sediments", "Breaking rocks into smaller pieces", "Dropping sediments in a new place", "Melting rock into magma"], answer: 1, explain: "Weathering = BREAKS DOWN. Erosion = MOVES. Deposition = DROPS."},
-  {q: "Ice wedging is an example of which type of weathering?", options: ["Chemical weathering", "Mechanical (physical) weathering", "Biological weathering", "Deposition"], answer: 1, explain: "Ice wedging is mechanical weathering — water freezes, expands, and breaks rocks without changing their composition."},
-  {q: "What did Alfred Wegener propose?", options: ["The rock cycle", "Continental drift and Pangaea", "The law of superposition", "How soil forms"], answer: 1, explain: "Wegener proposed continental drift — that continents were once joined in a supercontinent called Pangaea."},
-  {q: "At a divergent plate boundary, plates...", options: ["Move toward each other", "Slide past each other", "Move away from each other", "Stay still"], answer: 2, explain: "Divergent = plates move AWAY. This forms mid-ocean ridges, rift valleys, and new crust."},
-  {q: "What can form at a convergent plate boundary?", options: ["Only earthquakes", "Mountains, volcanoes, trenches, and earthquakes", "Only new crust", "River deltas"], answer: 1, explain: "Convergent boundaries (plates move TOWARD each other) can form mountains, volcanoes, trenches, and earthquakes."},
-  {q: "According to the Law of Superposition, in undisturbed rock layers the bottom layers are...", options: ["Youngest", "Oldest", "The same age as the top", "Made of igneous rock"], answer: 1, explain: "Bottom layers = OLDEST. Top layers = YOUNGEST."},
-  {q: "Finding shark teeth in an area that is now dry land suggests...", options: ["The area was always dry", "The area was once covered by water", "Sharks lived on land", "The soil is sandy"], answer: 1, explain: "Fossils can show that an area was once covered by water."},
-  {q: "Which soil type has the largest particles and drains water quickly?", options: ["Clay", "Loam", "Sandy soil", "Humus"], answer: 2, explain: "Sandy soil has the largest particles, drains quickly, and does not hold much water."},
-  {q: "Which soil is best for growing plants?", options: ["Sandy soil", "Clay", "Loam", "Rock"], answer: 2, explain: "Loam is a mixture of particle sizes that holds nutrients and water while allowing drainage — best for growing plants."},
-  {q: "What is humus?", options: ["The hardest mineral", "Decomposed organic matter from plants and animals", "A type of metamorphic rock", "Liquid iron in the core"], answer: 1, explain: "Humus is the broken-down remains of plants and animals. It adds nutrients and helps soil hold water."}
+// ===== STUDY GUIDE CONTENT (from the 6th Grade Earth Science Unit 3 Study Guide, S6E5) =====
+const SECTIONS = [
+  { id: 1, title: "Earth's Layers", emoji: "🌍", html: `
+    <p>Earth has four main layers:</p>
+    <div class="table-wrap"><table class="guide">
+      <tr><th>Layer</th><th>Description</th></tr>
+      <tr><td>Crust</td><td>Thin, solid, outermost layer (about 10–30 miles thick).</td></tr>
+      <tr><td>Mantle</td><td>Thickest layer (about 2,900 km thick).</td></tr>
+      <tr><td>Outer Core</td><td>Liquid iron and nickel.</td></tr>
+      <tr><td>Inner Core</td><td>Solid iron and nickel at Earth's center.</td></tr>
+    </table></div>
+    <h3>Other Important Vocabulary</h3>
+    <ul>
+      <li><strong>Atmosphere:</strong> Different layers of gases surrounding Earth and extending into space.</li>
+      <li><strong>Lithosphere:</strong> Solid outer portion of Earth, including the crust and upper mantle.</li>
+      <li><strong>Tectonic Plates:</strong> Large pieces of the lithosphere.</li>
+      <li><strong>Asthenosphere:</strong> Soft, slowly flowing layer beneath the lithosphere. Convection currents help move tectonic plates.</li>
+    </ul>` },
+
+  { id: 2, title: "Minerals and Their Properties", emoji: "💎", html: `
+    <p>A mineral is a naturally occurring, inorganic solid with a definite chemical composition and an organized crystal structure.</p>
+    <div class="table-wrap"><table class="guide">
+      <tr><th>Property</th><th>Definition</th></tr>
+      <tr><td>Hardness</td><td>Resistance to scratches.</td></tr>
+      <tr><td>Streak</td><td>Color of a mineral's powder.</td></tr>
+      <tr><td>Luster</td><td>How light reflects off a mineral.</td></tr>
+      <tr><td>Cleavage</td><td>Breaks along smooth, flat planes.</td></tr>
+      <tr><td>Fracture</td><td>Breaks unevenly or irregularly.</td></tr>
+      <tr><td>Crystal Structure</td><td>An organized, repeating arrangement of atoms.</td></tr>
+    </table></div>
+    <h3>Common Minerals to Recognize</h3>
+    <ul>
+      <li><strong>Talc:</strong> Softest mineral; hardness of 1.</li>
+      <li><strong>Gypsum:</strong> Hardness of 2.</li>
+      <li><strong>Mica:</strong> Shiny; splits into thin sheets.</li>
+      <li><strong>Calcite:</strong> Bubbles when acid is added.</li>
+      <li><strong>Fluorite:</strong> Hardness of 4; may be multicolored.</li>
+      <li><strong>Feldspar:</strong> Pink or white; scratches glass.</li>
+      <li><strong>Quartz:</strong> Hardness of 7; glassy; scratches glass.</li>
+    </ul>
+    <div class="remember"><strong>Remember:</strong> Scientists use several properties together to identify minerals. Color alone is not always enough!</div>` },
+
+  { id: 3, title: "The Three Types of Rocks", emoji: "🪨", html: `
+    <div class="table-wrap"><table class="guide">
+      <tr><th>Rock Type</th><th>How It Forms</th><th>Examples</th></tr>
+      <tr><td>Igneous</td><td>Magma or lava cools and hardens.</td><td>Granite, Basalt</td></tr>
+      <tr><td>Sedimentary</td><td>Sediments are deposited, compacted, and cemented together.</td><td>Sandstone, Limestone, Shale</td></tr>
+      <tr><td>Metamorphic</td><td>Existing rocks change because of heat and pressure.</td><td>Marble, Slate, Gneiss</td></tr>
+    </table></div>
+    <h3>Important Facts</h3>
+    <ul>
+      <li>Sedimentary rocks often contain layers and fossils.</li>
+      <li>Igneous rocks form from cooled magma or lava.</li>
+      <li>Metamorphic rocks change through heat and pressure without melting.</li>
+    </ul>` },
+
+  { id: 4, title: "The Rock Cycle", emoji: "🔄", html: `
+    <p>The rock cycle is the continuous process in which rocks change from one type into another. Any type of rock can become another type through the correct processes.</p>
+    <div class="table-wrap"><table class="guide">
+      <tr><th>Process</th><th>What Happens?</th></tr>
+      <tr><td>Weathering</td><td>Breaks rocks into smaller pieces.</td></tr>
+      <tr><td>Erosion</td><td>Moves sediments to another location.</td></tr>
+      <tr><td>Deposition</td><td>Sediments are dropped or settled.</td></tr>
+      <tr><td>Compaction</td><td>Pressure pushes sediments together.</td></tr>
+      <tr><td>Cementation</td><td>Minerals glue sediments together.</td></tr>
+      <tr><td>Heat and Pressure</td><td>Change rocks into metamorphic rock.</td></tr>
+      <tr><td>Melting</td><td>Turns rock into magma.</td></tr>
+      <tr><td>Cooling</td><td>Magma or lava hardens into igneous rock.</td></tr>
+    </table></div>
+    <h3>How Sedimentary Rock Forms</h3>
+    <ol>
+      <li>Weathering and erosion break down rocks.</li>
+      <li>Transportation moves the sediments.</li>
+      <li>Deposition drops the sediments.</li>
+      <li>Compaction and cementation (lithification) form sedimentary rock.</li>
+    </ol>
+    <div class="remember"><strong>Lithification:</strong> The process of turning loose sediments into solid sedimentary rock through compaction and cementation.</div>` },
+
+  { id: 5, title: "Weathering, Erosion, and Deposition", emoji: "🏞️", html: `
+    <div class="table-wrap"><table class="guide">
+      <tr><th>Process</th><th>Definition</th></tr>
+      <tr><td>Weathering</td><td>Breaking down rocks into smaller pieces.</td></tr>
+      <tr><td>Erosion</td><td>Moving rock, soil, and sediments.</td></tr>
+      <tr><td>Transportation</td><td>Carrying sediments from one place to another.</td></tr>
+      <tr><td>Deposition</td><td>Dropping or settling sediments in a new location.</td></tr>
+    </table></div>
+    <div class="remember"><strong>Remember:</strong> Weathering = BREAKS DOWN; Erosion = MOVES; Deposition = DROPS.</div>
+    <h3>Two Types of Weathering</h3>
+    <ul>
+      <li><strong>Mechanical (Physical):</strong> Breaks rocks into smaller pieces without changing their composition.</li>
+      <li><strong>Chemical:</strong> Changes the minerals or chemical composition of rocks.</li>
+    </ul>
+    <h3>Examples of Weathering</h3>
+    <ul>
+      <li><strong>Abrasion:</strong> Rocks scrape against each other and wear down.</li>
+      <li><strong>Ice Wedging:</strong> Water freezes in cracks, expands, and breaks rocks.</li>
+      <li><strong>Acid Rain:</strong> Chemicals react with rocks and break them down.</li>
+    </ul>
+    <h3>Agents of Erosion</h3>
+    <ul>
+      <li><strong>Water</strong> – Rivers and rainwater carry away soil and rock.</li>
+      <li><strong>Wind</strong> – Moves loose sand and soil.</li>
+      <li><strong>Ice</strong> – Glaciers carry rocks and sediments.</li>
+      <li><strong>Gravity</strong> – Pulls rocks and soil downhill.</li>
+    </ul>
+    <h3>Environments of Deposition</h3>
+    <p>Beaches, Riverbanks, River deltas, Deserts.</p>` },
+
+  { id: 6, title: "Natural Processes and Human Activities", emoji: "🌋", html: `
+    <h3>Natural Processes That Change Earth's Surface</h3>
+    <div class="table-wrap"><table class="guide">
+      <tr><th>Process</th><th>How It Changes Earth</th></tr>
+      <tr><td>Volcano</td><td>Lava can cool and form new land.</td></tr>
+      <tr><td>Earthquake</td><td>Sudden movement of Earth's crust causes shaking.</td></tr>
+      <tr><td>Flood</td><td>Water covers land and can carry away soil.</td></tr>
+      <tr><td>Wind Erosion</td><td>Wind moves loose soil and sediments.</td></tr>
+      <tr><td>Water Erosion</td><td>Moving water wears away land.</td></tr>
+      <tr><td>Landslide</td><td>Rocks and soil move downhill because of gravity.</td></tr>
+    </table></div>
+    <h3>Human Activities</h3>
+    <ul>
+      <li><strong>Deforestation:</strong> Cutting down trees removes roots that hold soil in place, increasing erosion.</li>
+      <li><strong>Construction:</strong> Removing vegetation can expose soil to erosion.</li>
+      <li><strong>Farming/Tilling:</strong> Disturbing soil can make it easier for wind and water to carry it away.</li>
+      <li><strong>Burning Fossil Fuels:</strong> Releases harmful emissions that can contribute to respiratory illnesses, such as asthma.</li>
+    </ul>
+    <h3>How Can We Prevent Erosion?</h3>
+    <ul>
+      <li>Plant trees and vegetation.</li>
+      <li>Use mulch and ground cover.</li>
+      <li>Keep roots in the soil.</li>
+      <li>Build terraces on steep slopes.</li>
+    </ul>
+    <div class="remember"><strong>Gravity:</strong> The force that pulls objects toward Earth and causes rocks and soil to move downhill.</div>` },
+
+  { id: 7, title: "Plate Tectonics", emoji: "🧩", html: `
+    <p>Earth's lithosphere is broken into large pieces called tectonic plates. These plates move slowly because of processes associated with convection currents in the mantle.</p>
+    <h3>Convection Currents</h3>
+    <ol>
+      <li>Hot mantle material becomes less dense and rises.</li>
+      <li>It cools, becomes denser, and sinks.</li>
+      <li>This continuous movement helps move tectonic plates.</li>
+    </ol>
+    <h3>Continental Drift</h3>
+    <ul>
+      <li>Proposed by Alfred Wegener.</li>
+      <li>Continents were once joined together in a supercontinent called Pangaea.</li>
+      <li>Evidence included matching fossils, rocks, mountains, and the shapes of continents.</li>
+    </ul>
+    <h3>Three Types of Plate Boundaries</h3>
+    <div class="table-wrap"><table class="guide">
+      <tr><th>Boundary</th><th>Plate Movement</th><th>What Can Form?</th></tr>
+      <tr><td>Convergent</td><td>Plates move TOWARD each other.</td><td>Mountains, volcanoes, trenches, earthquakes.</td></tr>
+      <tr><td>Divergent</td><td>Plates move AWAY from each other.</td><td>Mid-ocean ridges, rift valleys, new crust.</td></tr>
+      <tr><td>Transform</td><td>Plates SLIDE past each other.</td><td>Earthquakes.</td></tr>
+    </table></div>
+    <h3>Important Vocabulary</h3>
+    <ul>
+      <li><strong>Seafloor Spreading:</strong> New oceanic crust forms when magma rises between separating plates, cools, and hardens.</li>
+      <li><strong>Subduction:</strong> One tectonic plate moves beneath another.</li>
+      <li><strong>Magma:</strong> Melted rock beneath Earth's surface.</li>
+      <li><strong>Lava:</strong> Magma that reaches Earth's surface.</li>
+      <li><strong>Tsunami:</strong> A series of large ocean waves that can be caused by an underwater earthquake.</li>
+    </ul>` },
+
+  { id: 8, title: "Fossils and Earth's History", emoji: "🦴", html: `
+    <p>A fossil is the preserved remains, impressions, or traces of organisms that lived long ago.</p>
+    <h3>Important Facts</h3>
+    <ul>
+      <li>Fossils are commonly found in sedimentary rocks.</li>
+      <li>Fossils help scientists understand Earth's history and past environments.</li>
+      <li>Fossils can show that an area was once covered by water.</li>
+      <li>Scientists use fossils to study how life has changed over time.</li>
+    </ul>
+    <h3>Law of Superposition</h3>
+    <p>In undisturbed rock layers:</p>
+    <ul>
+      <li>Bottom layers = <strong>OLDEST</strong>.</li>
+      <li>Top layers = <strong>YOUNGEST</strong>.</li>
+    </ul>
+    <div class="remember"><strong>Example:</strong> Finding shark teeth in an area that is now dry land suggests the area was once covered by water.</div>` },
+
+  { id: 9, title: "Soil", emoji: "🌱", html: `
+    <p>Soil is made up of weathered rock particles, minerals, organic matter, water, and air.</p>
+    <ul>
+      <li><strong>Humus:</strong> The broken-down remains of plants and animals. It adds nutrients to soil and helps it hold water.</li>
+      <li><strong>Microorganisms:</strong> Tiny living organisms that decompose dead plants and animals, returning nutrients to the soil and increasing soil fertility.</li>
+    </ul>
+    <h3>Three Types of Soil</h3>
+    <div class="table-wrap"><table class="guide">
+      <tr><th>Soil Type</th><th>Characteristics</th></tr>
+      <tr><td>Sandy Soil</td><td>Largest particles; drains water quickly; does not hold much water.</td></tr>
+      <tr><td>Clay</td><td>Smallest particles; holds water; water may puddle on top.</td></tr>
+      <tr><td>Loam</td><td>Mixture of particle sizes; holds nutrients and water while allowing drainage; best for growing plants.</td></tr>
+    </table></div>
+    <div class="remember"><strong>Remember:</strong>
+      <ul>
+        <li>Largest particles = Sand.</li>
+        <li>Smallest particles = Clay.</li>
+        <li>Best for growing crops = Loam.</li>
+        <li>Decomposed organic matter = Humus.</li>
+      </ul>
+    </div>` }
 ];
+// ===== QUESTION BANK =====
+// type "mc" = multiple choice, "tf" = true/false. "answer" = index of the correct option (before shuffling).
+const TF = ["True", "False"];
+const QUESTIONS = [
+  // ---------- PART 1: Earth's Layers ----------
+  {id:"1-01", section:1, type:"mc", q:"How many main layers does Earth have?", options:["Two","Three","Four","Five"], answer:2, explain:"Earth has four main layers: crust, mantle, outer core, and inner core."},
+  {id:"1-02", section:1, type:"mc", q:"What is the outermost layer of Earth?", options:["Mantle","Crust","Outer Core","Inner Core"], answer:1, explain:"The crust is the thin, solid, outermost layer of Earth."},
+  {id:"1-03", section:1, type:"mc", q:"About how thick is Earth's crust?", options:["About 10–30 miles","About 2,900 km","About 100 miles","About 1 mile"], answer:0, explain:"The crust is about 10–30 miles thick."},
+  {id:"1-04", section:1, type:"mc", q:"Which layer of Earth is the thickest?", options:["Crust","Inner Core","Mantle","Outer Core"], answer:2, explain:"The mantle is the thickest layer, about 2,900 km thick."},
+  {id:"1-05", section:1, type:"mc", q:"About how thick is the mantle?", options:["About 10–30 miles","About 100 km","About 2,900 km","About 5,000 km"], answer:2, explain:"The mantle is the thickest layer, about 2,900 km thick."},
+  {id:"1-06", section:1, type:"mc", q:"The outer core is made of...", options:["Solid iron and nickel","Liquid iron and nickel","Solid rock","Gases"], answer:1, explain:"The outer core is liquid iron and nickel."},
+  {id:"1-07", section:1, type:"mc", q:"Which layer is solid iron and nickel at Earth's center?", options:["Crust","Mantle","Outer Core","Inner Core"], answer:3, explain:"The inner core is solid iron and nickel at Earth's center."},
+  {id:"1-08", section:1, type:"mc", q:"What is the atmosphere?", options:["The solid outer portion of Earth","Different layers of gases surrounding Earth and extending into space","Large pieces of the lithosphere","The soft, slowly flowing layer beneath the lithosphere"], answer:1, explain:"Atmosphere: Different layers of gases surrounding Earth and extending into space."},
+  {id:"1-09", section:1, type:"mc", q:"What is the lithosphere?", options:["Solid outer portion of Earth, including the crust and upper mantle","Layers of gases surrounding Earth","The liquid outer core","The solid inner core"], answer:0, explain:"Lithosphere: Solid outer portion of Earth, including the crust and upper mantle."},
+  {id:"1-10", section:1, type:"mc", q:"Tectonic plates are...", options:["Layers of gases around Earth","Large pieces of the lithosphere","Pieces of the inner core","Layers of the atmosphere"], answer:1, explain:"Tectonic Plates: Large pieces of the lithosphere."},
+  {id:"1-11", section:1, type:"mc", q:"What is the asthenosphere?", options:["Soft, slowly flowing layer beneath the lithosphere","The thin, solid, outermost layer","Layers of gases surrounding Earth","Solid iron and nickel at Earth's center"], answer:0, explain:"Asthenosphere: Soft, slowly flowing layer beneath the lithosphere. Convection currents help move tectonic plates."},
+  {id:"1-12", section:1, type:"tf", q:"True or False: Convection currents help move tectonic plates.", options:TF, answer:0, explain:"The asthenosphere is the soft, slowly flowing layer beneath the lithosphere, and convection currents help move tectonic plates."},
+
+  // ---------- PART 2: Minerals and Their Properties ----------
+  {id:"2-01", section:2, type:"mc", q:"What is a mineral?", options:["Any solid found in nature","A naturally occurring, inorganic solid with a definite chemical composition and an organized crystal structure","A type of rock","Living material in the soil"], answer:1, explain:"A mineral is a naturally occurring, inorganic solid with a definite chemical composition and an organized crystal structure."},
+  {id:"2-02", section:2, type:"mc", q:"Which mineral property is a mineral's resistance to scratches?", options:["Streak","Luster","Hardness","Cleavage"], answer:2, explain:"Hardness: Resistance to scratches."},
+  {id:"2-03", section:2, type:"mc", q:"Streak is...", options:["How light reflects off a mineral","The color of a mineral's powder","Resistance to scratches","Breaking unevenly"], answer:1, explain:"Streak: Color of a mineral's powder."},
+  {id:"2-04", section:2, type:"mc", q:"Luster is...", options:["How light reflects off a mineral","The color of a mineral's powder","Resistance to scratches","An organized, repeating arrangement of atoms"], answer:0, explain:"Luster: How light reflects off a mineral."},
+  {id:"2-05", section:2, type:"mc", q:"A mineral that breaks along smooth, flat planes shows which property?", options:["Fracture","Cleavage","Streak","Hardness"], answer:1, explain:"Cleavage: Breaks along smooth, flat planes."},
+  {id:"2-06", section:2, type:"mc", q:"A mineral that breaks unevenly or irregularly shows which property?", options:["Cleavage","Luster","Fracture","Crystal Structure"], answer:2, explain:"Fracture: Breaks unevenly or irregularly."},
+  {id:"2-07", section:2, type:"mc", q:"Crystal structure is...", options:["An organized, repeating arrangement of atoms","How light reflects off a mineral","The color of a mineral's powder","Resistance to scratches"], answer:0, explain:"Crystal Structure: An organized, repeating arrangement of atoms."},
+  {id:"2-08", section:2, type:"mc", q:"Which mineral is the softest (hardness of 1)?", options:["Quartz","Gypsum","Talc","Calcite"], answer:2, explain:"Talc is the softest mineral; hardness of 1."},
+  {id:"2-09", section:2, type:"mc", q:"Which mineral has a hardness of 2?", options:["Talc","Gypsum","Fluorite","Quartz"], answer:1, explain:"Gypsum: Hardness of 2."},
+  {id:"2-10", section:2, type:"mc", q:"Which mineral is shiny and splits into thin sheets?", options:["Mica","Calcite","Feldspar","Talc"], answer:0, explain:"Mica: Shiny; splits into thin sheets."},
+  {id:"2-11", section:2, type:"mc", q:"What happens when you add acid to calcite?", options:["It turns pink","It bubbles","It becomes harder","Nothing"], answer:1, explain:"Calcite: Bubbles when acid is added."},
+  {id:"2-12", section:2, type:"mc", q:"Which mineral has a hardness of 4 and may be multicolored?", options:["Fluorite","Gypsum","Quartz","Talc"], answer:0, explain:"Fluorite: Hardness of 4; may be multicolored."},
+  {id:"2-13", section:2, type:"mc", q:"Which mineral is pink or white and scratches glass?", options:["Feldspar","Mica","Gypsum","Calcite"], answer:0, explain:"Feldspar: Pink or white; scratches glass."},
+  {id:"2-14", section:2, type:"mc", q:"Which mineral has a hardness of 7 and is glassy?", options:["Talc","Fluorite","Quartz","Gypsum"], answer:2, explain:"Quartz: Hardness of 7; glassy; scratches glass."},
+  {id:"2-15", section:2, type:"tf", q:"True or False: Color alone is always enough to identify a mineral.", options:TF, answer:1, explain:"Scientists use several properties together to identify minerals. Color alone is not always enough!"},
+
+  // ---------- PART 3: The Three Types of Rocks ----------
+  {id:"3-01", section:3, type:"mc", q:"Igneous rocks form when...", options:["Sediments are deposited, compacted, and cemented together","Existing rocks are changed by heat and pressure","Magma or lava cools and hardens","Fossils are buried"], answer:2, explain:"Igneous rocks form when magma or lava cools and hardens."},
+  {id:"3-02", section:3, type:"mc", q:"Which are examples of igneous rocks?", options:["Granite and Basalt","Sandstone and Shale","Marble and Slate","Limestone and Gneiss"], answer:0, explain:"Igneous examples: Granite, Basalt."},
+  {id:"3-03", section:3, type:"mc", q:"Sedimentary rocks form when...", options:["Magma or lava cools and hardens","Sediments are deposited, compacted, and cemented together","Existing rocks change because of heat and pressure","Rock melts into magma"], answer:1, explain:"Sedimentary rocks form when sediments are deposited, compacted, and cemented together."},
+  {id:"3-04", section:3, type:"mc", q:"Which are examples of sedimentary rocks?", options:["Granite, Basalt","Marble, Slate, Gneiss","Sandstone, Limestone, Shale","Talc, Quartz"], answer:2, explain:"Sedimentary examples: Sandstone, Limestone, Shale."},
+  {id:"3-05", section:3, type:"mc", q:"Metamorphic rocks form when...", options:["Magma or lava cools and hardens","Sediments are deposited, compacted, and cemented together","Existing rocks change because of heat and pressure","Sediments are dropped in a new place"], answer:2, explain:"Metamorphic rocks form when existing rocks change because of heat and pressure."},
+  {id:"3-06", section:3, type:"mc", q:"Which are examples of metamorphic rocks?", options:["Marble, Slate, Gneiss","Granite, Basalt","Sandstone, Limestone","Shale, Basalt"], answer:0, explain:"Metamorphic examples: Marble, Slate, Gneiss."},
+  {id:"3-07", section:3, type:"mc", q:"Which type of rock often contains layers and fossils?", options:["Igneous","Metamorphic","Sedimentary","All of them equally"], answer:2, explain:"Sedimentary rocks often contain layers and fossils."},
+  {id:"3-08", section:3, type:"mc", q:"Marble is an example of which type of rock?", options:["Igneous","Sedimentary","Metamorphic","Mineral"], answer:2, explain:"Marble, Slate, and Gneiss are metamorphic rocks."},
+  {id:"3-09", section:3, type:"mc", q:"Basalt is an example of which type of rock?", options:["Igneous","Sedimentary","Metamorphic","Soil"], answer:0, explain:"Granite and Basalt are igneous rocks."},
+  {id:"3-10", section:3, type:"mc", q:"Shale is an example of which type of rock?", options:["Igneous","Sedimentary","Metamorphic","Mineral"], answer:1, explain:"Sandstone, Limestone, and Shale are sedimentary rocks."},
+  {id:"3-11", section:3, type:"tf", q:"True or False: Metamorphic rocks change through heat and pressure without melting.", options:TF, answer:0, explain:"Metamorphic rocks change through heat and pressure without melting."},
+  {id:"3-12", section:3, type:"tf", q:"True or False: Igneous rocks form from cooled magma or lava.", options:TF, answer:0, explain:"Igneous rocks form from cooled magma or lava."},
+
+  // ---------- PART 4: The Rock Cycle ----------
+  {id:"4-01", section:4, type:"mc", q:"What is the rock cycle?", options:["The continuous process in which rocks change from one type into another","The movement of tectonic plates","The layers of gases around Earth","The process of soil forming"], answer:0, explain:"The rock cycle is the continuous process in which rocks change from one type into another."},
+  {id:"4-02", section:4, type:"tf", q:"True or False: Any type of rock can become another type through the correct processes.", options:TF, answer:0, explain:"Any type of rock can become another type through the correct processes."},
+  {id:"4-03", section:4, type:"mc", q:"In the rock cycle, weathering...", options:["Breaks rocks into smaller pieces","Moves sediments to another location","Turns rock into magma","Glues sediments together"], answer:0, explain:"Weathering: Breaks rocks into smaller pieces."},
+  {id:"4-04", section:4, type:"mc", q:"In the rock cycle, erosion...", options:["Breaks rocks into smaller pieces","Moves sediments to another location","Pushes sediments together","Hardens magma into igneous rock"], answer:1, explain:"Erosion: Moves sediments to another location."},
+  {id:"4-05", section:4, type:"mc", q:"In the rock cycle, deposition is when...", options:["Sediments are dropped or settled","Pressure pushes sediments together","Rock turns into magma","Rocks break into smaller pieces"], answer:0, explain:"Deposition: Sediments are dropped or settled."},
+  {id:"4-06", section:4, type:"mc", q:"In the rock cycle, compaction is when...", options:["Minerals glue sediments together","Pressure pushes sediments together","Sediments are dropped or settled","Magma cools"], answer:1, explain:"Compaction: Pressure pushes sediments together."},
+  {id:"4-07", section:4, type:"mc", q:"In the rock cycle, cementation is when...", options:["Pressure pushes sediments together","Minerals glue sediments together","Rock turns into magma","Sediments move to another location"], answer:1, explain:"Cementation: Minerals glue sediments together."},
+  {id:"4-08", section:4, type:"mc", q:"Heat and pressure change rocks into...", options:["Igneous rock","Sedimentary rock","Metamorphic rock","Magma"], answer:2, explain:"Heat and Pressure: Change rocks into metamorphic rock."},
+  {id:"4-09", section:4, type:"mc", q:"Melting turns rock into...", options:["Magma","Sediment","Metamorphic rock","Soil"], answer:0, explain:"Melting: Turns rock into magma."},
+  {id:"4-10", section:4, type:"mc", q:"Cooling causes magma or lava to harden into...", options:["Sedimentary rock","Igneous rock","Metamorphic rock","Loose sediments"], answer:1, explain:"Cooling: Magma or lava hardens into igneous rock."},
+  {id:"4-11", section:4, type:"mc", q:"In \"How Sedimentary Rock Forms,\" what is the first step?", options:["Weathering and erosion break down rocks","Transportation moves the sediments","Deposition drops the sediments","Compaction and cementation form sedimentary rock"], answer:0, explain:"Step 1: Weathering and erosion break down rocks."},
+  {id:"4-12", section:4, type:"mc", q:"In \"How Sedimentary Rock Forms,\" what happens in the second step?", options:["Deposition drops the sediments","Transportation moves the sediments","Weathering and erosion break down rocks","Lithification forms sedimentary rock"], answer:1, explain:"Step 2: Transportation moves the sediments."},
+  {id:"4-13", section:4, type:"mc", q:"What is lithification?", options:["The process of turning loose sediments into solid sedimentary rock through compaction and cementation","The process of melting rock into magma","The breaking down of rocks into smaller pieces","The movement of tectonic plates"], answer:0, explain:"Lithification: The process of turning loose sediments into solid sedimentary rock through compaction and cementation."},
+  {id:"4-14", section:4, type:"mc", q:"Which two processes make up lithification?", options:["Weathering and erosion","Compaction and cementation","Melting and cooling","Deposition and transportation"], answer:1, explain:"Lithification turns loose sediments into solid sedimentary rock through compaction and cementation."},
+
+  // ---------- PART 5: Weathering, Erosion, and Deposition ----------
+  {id:"5-01", section:5, type:"mc", q:"Weathering is...", options:["Breaking down rocks into smaller pieces","Moving rock, soil, and sediments","Carrying sediments from one place to another","Dropping or settling sediments in a new location"], answer:0, explain:"Weathering: Breaking down rocks into smaller pieces."},
+  {id:"5-02", section:5, type:"mc", q:"Erosion is...", options:["Breaking down rocks into smaller pieces","Moving rock, soil, and sediments","Dropping or settling sediments in a new location","Turning sediments into rock"], answer:1, explain:"Erosion: Moving rock, soil, and sediments."},
+  {id:"5-03", section:5, type:"mc", q:"Transportation is...", options:["Breaking down rocks","Carrying sediments from one place to another","Dropping sediments in a new location","Melting rock into magma"], answer:1, explain:"Transportation: Carrying sediments from one place to another."},
+  {id:"5-04", section:5, type:"mc", q:"Deposition is...", options:["Breaking down rocks into smaller pieces","Moving rock, soil, and sediments","Dropping or settling sediments in a new location","Changing the chemical composition of rocks"], answer:2, explain:"Deposition: Dropping or settling sediments in a new location."},
+  {id:"5-05", section:5, type:"mc", q:"Which type of weathering breaks rocks into smaller pieces without changing their composition?", options:["Chemical weathering","Mechanical (physical) weathering","Deposition","Transportation"], answer:1, explain:"Mechanical (Physical): Breaks rocks into smaller pieces without changing their composition."},
+  {id:"5-06", section:5, type:"mc", q:"Which type of weathering changes the minerals or chemical composition of rocks?", options:["Mechanical (physical) weathering","Chemical weathering","Erosion","Deposition"], answer:1, explain:"Chemical: Changes the minerals or chemical composition of rocks."},
+  {id:"5-07", section:5, type:"mc", q:"Abrasion is when...", options:["Rocks scrape against each other and wear down","Water freezes in cracks and breaks rocks","Chemicals react with rocks","Sediments settle in a new location"], answer:0, explain:"Abrasion: Rocks scrape against each other and wear down."},
+  {id:"5-08", section:5, type:"mc", q:"Ice wedging is when...", options:["Rocks scrape against each other","Water freezes in cracks, expands, and breaks rocks","Chemicals react with rocks and break them down","Glaciers carry sediments"], answer:1, explain:"Ice Wedging: Water freezes in cracks, expands, and breaks rocks."},
+  {id:"5-09", section:5, type:"mc", q:"Which example of weathering happens when chemicals react with rocks and break them down?", options:["Abrasion","Ice Wedging","Acid Rain","Deposition"], answer:2, explain:"Acid Rain: Chemicals react with rocks and break them down."},
+  {id:"5-10", section:5, type:"mc", q:"Which agents of erosion are listed in the study guide?", options:["Water, wind, ice, and gravity","Fire, wind, and sunlight","Heat, pressure, and melting","Plants, animals, and people"], answer:0, explain:"Agents of Erosion: Water, Wind, Ice, and Gravity."},
+  {id:"5-11", section:5, type:"mc", q:"Which agent of erosion moves loose sand and soil?", options:["Water","Wind","Ice","Gravity"], answer:1, explain:"Wind – Moves loose sand and soil."},
+  {id:"5-12", section:5, type:"mc", q:"Glaciers carry rocks and sediments. Which agent of erosion is this?", options:["Water","Wind","Ice","Gravity"], answer:2, explain:"Ice – Glaciers carry rocks and sediments."},
+  {id:"5-13", section:5, type:"mc", q:"Which of these is an environment of deposition?", options:["River deltas","Mountain tops","Volcano craters","The outer core"], answer:0, explain:"Environments of Deposition: Beaches, Riverbanks, River deltas, Deserts."},
+  {id:"5-14", section:5, type:"mc", q:"Which statement matches the study guide's \"Remember\" tip?", options:["Weathering = BREAKS DOWN; Erosion = MOVES; Deposition = DROPS","Weathering = MOVES; Erosion = DROPS; Deposition = BREAKS DOWN","Weathering = DROPS; Erosion = BREAKS DOWN; Deposition = MOVES","Weathering, erosion, and deposition all mean the same thing"], answer:0, explain:"Remember: Weathering = BREAKS DOWN; Erosion = MOVES; Deposition = DROPS."},
+
+  {id:"5-15", section:5, type:"tf", q:"True or False: Mechanical (physical) weathering breaks rocks into smaller pieces without changing their composition.", options:TF, answer:0, explain:"Mechanical (Physical): Breaks rocks into smaller pieces without changing their composition."},
+
+  // ---------- PART 6: Natural Processes and Human Activities ----------
+  {id:"6-01", section:6, type:"mc", q:"How can a volcano change Earth's surface?", options:["Lava can cool and form new land","It removes roots that hold soil","It causes water to puddle on top","It makes soil sandy"], answer:0, explain:"Volcano: Lava can cool and form new land."},
+  {id:"6-02", section:6, type:"mc", q:"An earthquake is...", options:["Sudden movement of Earth's crust that causes shaking","Lava cooling to form new land","Water covering land","Wind moving loose soil"], answer:0, explain:"Earthquake: Sudden movement of Earth's crust causes shaking."},
+  {id:"6-03", section:6, type:"mc", q:"How does a flood change Earth's surface?", options:["Water covers land and can carry away soil","Lava forms new land","Rocks move downhill because of gravity","Wind moves loose soil"], answer:0, explain:"Flood: Water covers land and can carry away soil."},
+  {id:"6-04", section:6, type:"mc", q:"Wind erosion is when...", options:["Wind moves loose soil and sediments","Moving water wears away land","Lava cools and forms new land","Earth's crust suddenly moves"], answer:0, explain:"Wind Erosion: Wind moves loose soil and sediments."},
+  {id:"6-05", section:6, type:"mc", q:"Water erosion is when...", options:["Moving water wears away land","Wind moves loose soil","Rocks and soil move downhill because of gravity","Lava forms new land"], answer:0, explain:"Water Erosion: Moving water wears away land."},
+  {id:"6-06", section:6, type:"mc", q:"A landslide is when...", options:["Rocks and soil move downhill because of gravity","Water covers land","Wind moves loose soil","Lava cools and forms new land"], answer:0, explain:"Landslide: Rocks and soil move downhill because of gravity."},
+  {id:"6-07", section:6, type:"mc", q:"How does deforestation increase erosion?", options:["Cutting down trees removes roots that hold soil in place","It adds mulch to the soil","It builds terraces","It plants vegetation"], answer:0, explain:"Deforestation: Cutting down trees removes roots that hold soil in place, increasing erosion."},
+  {id:"6-08", section:6, type:"mc", q:"Construction can increase erosion because...", options:["Removing vegetation can expose soil to erosion","It adds ground cover","It keeps roots in the soil","It plants trees"], answer:0, explain:"Construction: Removing vegetation can expose soil to erosion."},
+  {id:"6-09", section:6, type:"mc", q:"Farming/Tilling can increase erosion because...", options:["Disturbing soil can make it easier for wind and water to carry it away","It builds terraces on steep slopes","It adds mulch and ground cover","It plants vegetation"], answer:0, explain:"Farming/Tilling: Disturbing soil can make it easier for wind and water to carry it away."},
+  {id:"6-10", section:6, type:"mc", q:"Burning fossil fuels releases harmful emissions that can contribute to...", options:["Respiratory illnesses, such as asthma","Better soil","New land","Fewer earthquakes"], answer:0, explain:"Burning Fossil Fuels: Releases harmful emissions that can contribute to respiratory illnesses, such as asthma."},
+  {id:"6-11", section:6, type:"mc", q:"Which of these is a way to prevent erosion?", options:["Build terraces on steep slopes","Cut down trees","Remove vegetation","Disturb the soil by tilling"], answer:0, explain:"Ways to prevent erosion: Plant trees and vegetation, use mulch and ground cover, keep roots in the soil, and build terraces on steep slopes."},
+  {id:"6-12", section:6, type:"mc", q:"Which of these is NOT listed as a way to prevent erosion?", options:["Plant trees and vegetation","Use mulch and ground cover","Keep roots in the soil","Cut down trees"], answer:3, explain:"Cutting down trees (deforestation) increases erosion. Prevention: plant trees and vegetation, use mulch and ground cover, keep roots in the soil, build terraces on steep slopes."},
+  {id:"6-13", section:6, type:"mc", q:"What is gravity?", options:["The force that pulls objects toward Earth and causes rocks and soil to move downhill","A type of chemical weathering","The movement of tectonic plates","Layers of gases around Earth"], answer:0, explain:"Gravity: The force that pulls objects toward Earth and causes rocks and soil to move downhill."},
+
+  {id:"6-14", section:6, type:"tf", q:"True or False: Deforestation increases erosion.", options:TF, answer:0, explain:"Deforestation: Cutting down trees removes roots that hold soil in place, increasing erosion."},
+
+  // ---------- PART 7: Plate Tectonics ----------
+  {id:"7-01", section:7, type:"mc", q:"Earth's lithosphere is broken into large pieces called...", options:["Tectonic plates","Layers","Minerals","Fossils"], answer:0, explain:"Earth's lithosphere is broken into large pieces called tectonic plates."},
+  {id:"7-02", section:7, type:"mc", q:"Tectonic plates move slowly because of processes associated with...", options:["Convection currents in the mantle","Wind erosion","Gravity pulling soil downhill","Fossils in rock layers"], answer:0, explain:"These plates move slowly because of processes associated with convection currents in the mantle."},
+  {id:"7-03", section:7, type:"mc", q:"In a convection current, hot mantle material...", options:["Becomes less dense and rises","Becomes denser and sinks","Turns into soil","Stops moving"], answer:0, explain:"Convection Currents: 1. Hot mantle material becomes less dense and rises."},
+  {id:"7-04", section:7, type:"mc", q:"In a convection current, after the hot mantle material rises, it...", options:["Cools, becomes denser, and sinks","Gets hotter and keeps rising","Turns into fossils","Becomes a mineral"], answer:0, explain:"Convection Currents: 2. It cools, becomes denser, and sinks."},
+  {id:"7-05", section:7, type:"mc", q:"Who proposed continental drift?", options:["Alfred Wegener","A scientist who studied soil types","A scientist who studied minerals","A scientist who studied fossils"], answer:0, explain:"Continental Drift: Proposed by Alfred Wegener."},
+  {id:"7-06", section:7, type:"mc", q:"What was the supercontinent called, where the continents were once joined together?", options:["Pangaea","Lithosphere","Asthenosphere","Mantle"], answer:0, explain:"Continents were once joined together in a supercontinent called Pangaea."},
+  {id:"7-07", section:7, type:"mc", q:"Which evidence supported continental drift?", options:["Matching fossils, rocks, mountains, and the shapes of continents","The color of minerals","The types of soil","The layers of the atmosphere"], answer:0, explain:"Evidence included matching fossils, rocks, mountains, and the shapes of continents."},
+  {id:"7-08", section:7, type:"mc", q:"At a convergent plate boundary, plates...", options:["Move toward each other","Move away from each other","Slide past each other","Stay still"], answer:0, explain:"Convergent: Plates move TOWARD each other."},
+  {id:"7-09", section:7, type:"mc", q:"What can form at a convergent plate boundary?", options:["Only earthquakes","Mountains, volcanoes, trenches, and earthquakes","Only new crust","River deltas"], answer:1, explain:"Convergent boundaries can form mountains, volcanoes, trenches, and earthquakes."},
+  {id:"7-10", section:7, type:"mc", q:"At a divergent plate boundary, plates...", options:["Move toward each other","Slide past each other","Move away from each other","Stay still"], answer:2, explain:"Divergent: Plates move AWAY from each other."},
+  {id:"7-11", section:7, type:"mc", q:"What can form at a divergent plate boundary?", options:["Mid-ocean ridges, rift valleys, and new crust","Only earthquakes","Trenches only","Fossils"], answer:0, explain:"Divergent boundaries can form mid-ocean ridges, rift valleys, and new crust."},
+  {id:"7-12", section:7, type:"mc", q:"At a transform plate boundary, plates...", options:["Move toward each other","Move away from each other","Slide past each other","Sink beneath each other"], answer:2, explain:"Transform: Plates SLIDE past each other. This can form earthquakes."},
+  {id:"7-13", section:7, type:"mc", q:"What is seafloor spreading?", options:["New oceanic crust forms when magma rises between separating plates, cools, and hardens","One tectonic plate moves beneath another","Melted rock beneath Earth's surface","A series of large ocean waves"], answer:0, explain:"Seafloor Spreading: New oceanic crust forms when magma rises between separating plates, cools, and hardens."},
+  {id:"7-14", section:7, type:"mc", q:"What is subduction?", options:["One tectonic plate moves beneath another","New oceanic crust forms between separating plates","Magma reaches Earth's surface","Continents drift apart"], answer:0, explain:"Subduction: One tectonic plate moves beneath another."},
+  {id:"7-15", section:7, type:"mc", q:"Magma is...", options:["Melted rock beneath Earth's surface","Magma that reaches Earth's surface","A large ocean wave","A piece of the lithosphere"], answer:0, explain:"Magma: Melted rock beneath Earth's surface."},
+  {id:"7-16", section:7, type:"mc", q:"Lava is...", options:["Melted rock beneath Earth's surface","Magma that reaches Earth's surface","Solid iron and nickel","A type of fossil"], answer:1, explain:"Lava: Magma that reaches Earth's surface."},
+  {id:"7-17", section:7, type:"mc", q:"A tsunami is...", options:["A series of large ocean waves that can be caused by an underwater earthquake","A type of plate boundary","Melted rock beneath Earth's surface","A soft layer beneath the lithosphere"], answer:0, explain:"Tsunami: A series of large ocean waves that can be caused by an underwater earthquake."},
+
+  {id:"7-18", section:7, type:"tf", q:"True or False: At a transform boundary, plates move toward each other.", options:TF, answer:1, explain:"Transform: Plates SLIDE past each other."},
+
+  // ---------- PART 8: Fossils and Earth's History ----------
+  {id:"8-01", section:8, type:"mc", q:"What is a fossil?", options:["The preserved remains, impressions, or traces of organisms that lived long ago","A type of mineral","Melted rock beneath Earth's surface","Broken-down plant remains in soil"], answer:0, explain:"A fossil is the preserved remains, impressions, or traces of organisms that lived long ago."},
+  {id:"8-02", section:8, type:"mc", q:"Fossils are commonly found in which type of rock?", options:["Igneous","Sedimentary","Metamorphic","All rock types equally"], answer:1, explain:"Fossils are commonly found in sedimentary rocks."},
+  {id:"8-03", section:8, type:"mc", q:"Fossils help scientists understand...", options:["Earth's history and past environments","The hardness of minerals","How convection currents work","The layers of the atmosphere"], answer:0, explain:"Fossils help scientists understand Earth's history and past environments."},
+  {id:"8-04", section:8, type:"mc", q:"Fossils can show that an area...", options:["Was once covered by water","Was always dry land","Has sandy soil","Is near a plate boundary"], answer:0, explain:"Fossils can show that an area was once covered by water."},
+  {id:"8-05", section:8, type:"mc", q:"Scientists use fossils to study...", options:["How life has changed over time","Mineral hardness","Soil particle size","Plate boundaries"], answer:0, explain:"Scientists use fossils to study how life has changed over time."},
+  {id:"8-06", section:8, type:"mc", q:"According to the Law of Superposition, in undisturbed rock layers the bottom layers are...", options:["Youngest","Oldest","The same age as the top","Made of igneous rock"], answer:1, explain:"Bottom layers = OLDEST. Top layers = YOUNGEST."},
+  {id:"8-07", section:8, type:"mc", q:"According to the Law of Superposition, in undisturbed rock layers the top layers are...", options:["Oldest","Youngest","The same age as the bottom","Always fossils"], answer:1, explain:"Top layers = YOUNGEST."},
+  {id:"8-08", section:8, type:"mc", q:"Finding shark teeth in an area that is now dry land suggests...", options:["The area was always dry","The area was once covered by water","Sharks lived on land","The soil is sandy"], answer:1, explain:"Finding shark teeth in an area that is now dry land suggests the area was once covered by water."},
+  {id:"8-09", section:8, type:"tf", q:"True or False: The Law of Superposition applies to undisturbed rock layers.", options:TF, answer:0, explain:"The Law of Superposition is about undisturbed rock layers: bottom layers = OLDEST, top layers = YOUNGEST."},
+  {id:"8-10", section:8, type:"tf", q:"True or False: A fossil can be an impression or trace of an organism that lived long ago.", options:TF, answer:0, explain:"A fossil is the preserved remains, impressions, or traces of organisms that lived long ago."},
+
+  // ---------- PART 9: Soil ----------
+  {id:"9-01", section:9, type:"mc", q:"Soil is made up of...", options:["Weathered rock particles, minerals, organic matter, water, and air","Only sand and clay","Liquid iron and nickel","Only humus"], answer:0, explain:"Soil is made up of weathered rock particles, minerals, organic matter, water, and air."},
+  {id:"9-02", section:9, type:"mc", q:"What is humus?", options:["The hardest mineral","The broken-down remains of plants and animals","A type of metamorphic rock","Liquid iron in the core"], answer:1, explain:"Humus: The broken-down remains of plants and animals. It adds nutrients to soil and helps it hold water."},
+  {id:"9-03", section:9, type:"mc", q:"Humus adds nutrients to soil and...", options:["Helps it hold water","Makes it drain faster","Turns it into rock","Makes particles larger"], answer:0, explain:"Humus adds nutrients to soil and helps it hold water."},
+  {id:"9-04", section:9, type:"mc", q:"Microorganisms are...", options:["Tiny living organisms that decompose dead plants and animals","Large pieces of the lithosphere","Types of minerals","Layers of gases"], answer:0, explain:"Microorganisms: Tiny living organisms that decompose dead plants and animals, returning nutrients to the soil and increasing soil fertility."},
+  {id:"9-05", section:9, type:"mc", q:"Microorganisms return nutrients to the soil and...", options:["Increase soil fertility","Remove all the water","Make the soil rocky","Stop plants from growing"], answer:0, explain:"Microorganisms return nutrients to the soil and increase soil fertility."},
+  {id:"9-06", section:9, type:"mc", q:"Which soil type has the largest particles and drains water quickly?", options:["Clay","Loam","Sandy soil","Humus"], answer:2, explain:"Sandy Soil: Largest particles; drains water quickly; does not hold much water."},
+  {id:"9-07", section:9, type:"mc", q:"Which soil has the smallest particles, holds water, and may have water puddle on top?", options:["Sandy soil","Clay","Loam","Humus"], answer:1, explain:"Clay: Smallest particles; holds water; water may puddle on top."},
+  {id:"9-08", section:9, type:"mc", q:"Which soil is a mixture of particle sizes and is best for growing plants?", options:["Sandy soil","Clay","Loam","Rock"], answer:2, explain:"Loam: Mixture of particle sizes; holds nutrients and water while allowing drainage; best for growing plants."},
+  {id:"9-09", section:9, type:"mc", q:"Sandy soil...", options:["Holds a lot of water","Does not hold much water","Has the smallest particles","Is best for growing plants"], answer:1, explain:"Sandy soil drains water quickly and does not hold much water."},
+  {id:"9-10", section:9, type:"tf", q:"True or False: The largest soil particles are sand, and the smallest are clay.", options:TF, answer:0, explain:"Remember: Largest particles = Sand. Smallest particles = Clay."},
+  {id:"9-11", section:9, type:"tf", q:"True or False: Decomposed organic matter is called humus.", options:TF, answer:0, explain:"Remember: Decomposed organic matter = Humus."},
+  {id:"9-12", section:9, type:"tf", q:"True or False: Clay is the best soil for growing crops.", options:TF, answer:1, explain:"Remember: Best for growing crops = Loam."}
+];
+// ===== APP LOGIC =====
+const ALL_COUNT = 25;
+const STORE_KEY = "earthScienceU3Progress_v2";
+
+let mode = null;          // 'study' | 'test'
+let sectionId = null;     // 1..9 | 'all'
+let quiz = [];            // prepared questions for the current test
 let currentQ = 0;
 let score = 0;
 let answered = false;
-function startQuiz() {
-  document.getElementById('startScreen').classList.add('hidden');
-  document.getElementById('quizScreen').classList.remove('hidden');
-  currentQ = 0;
-  score = 0;
+let results = [];         // {qid, chosen, options, answer, correct}
+let quizLabel = "";
+let lastMissedOnly = false;
+let currentScreen = 'home';
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Build a shuffled copy of a question; the answer index is remapped so it still points to the right option.
+function prepareQuestion(q) {
+  const tagged = q.options.map((text, i) => ({ text, correct: i === q.answer }));
+  const shuffled = shuffle(tagged);
+  return {
+    id: q.id, section: q.section, type: q.type, q: q.q, explain: q.explain,
+    options: shuffled.map(o => o.text),
+    answer: shuffled.findIndex(o => o.correct)
+  };
+}
+
+function sectionName(id) {
+  if (id === 'all') return 'All Sections';
+  const s = SECTIONS.find(x => x.id === id);
+  return s ? `Part ${s.id}: ${s.title}` : '';
+}
+
+function loadStore() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; }
+}
+function saveStore(data) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {}
+}
+
+function setNav(showBack, showHome) {
+  document.getElementById('backBtn').classList.toggle('invisible', !showBack);
+  document.getElementById('homeBtn').classList.toggle('invisible', !showHome);
+}
+function setProgressVisible(show) {
+  document.getElementById('progressWrap').classList.toggle('hidden', !show);
+}
+function setProgress(frac) {
+  document.getElementById('progress').style.width = `${Math.max(0, Math.min(1, frac)) * 100}%`;
+}
+function render(html) {
+  document.getElementById('screen').innerHTML = html;
+  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+}
+function esc(t) {
+  return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// ---------- HOME ----------
+function goHome() {
+  mode = null; sectionId = null;
+  currentScreen = 'home';
+  setNav(false, false);
+  setProgressVisible(false);
+  const total = QUESTIONS.length;
+  render(`
+    <div class="home-screen">
+      <div class="emoji">🌍</div>
+      <h2>What do you want to do?</h2>
+      <p class="sub">Pick <strong>Study</strong> to read the guide, or <strong>Test</strong> to quiz yourself.</p>
+      <button class="mode-btn mode-study" onclick="pickMode('study')">
+        <span class="mode-emoji">📖</span>
+        <span><span class="mode-title">Study</span><span class="mode-desc">Read the study guide, section by section</span></span>
+      </button>
+      <button class="mode-btn mode-test" onclick="pickMode('test')">
+        <span class="mode-emoji">📝</span>
+        <span><span class="mode-title">Test</span><span class="mode-desc">Answer questions from ${total} in the question bank</span></span>
+      </button>
+      <p class="footer-note">Study hard! You've got this. Review the tables and key vocabulary before your test.</p>
+    </div>`);
+}
+
+function pickMode(m) { mode = m; showPicker(); }
+
+// ---------- SECTION PICKER ----------
+function showPicker() {
+  currentScreen = 'picker';
+  setNav(true, true);
+  setProgressVisible(false);
+  const store = loadStore();
+  const best = store.best || {};
+  const rows = SECTIONS.map(s => {
+    const n = QUESTIONS.filter(q => q.section === s.id).length;
+    const b = best[String(s.id)];
+    const meta = mode === 'test'
+      ? `${n} questions${b !== undefined ? ` · Best: ${b}%` : ''}`
+      : 'Read this section';
+    return `<button class="section-btn" onclick="chooseSection(${s.id})">
+        <span class="part-num">${s.id}</span>
+        <span><span class="sec-name">${s.emoji} ${esc(s.title)}</span><span class="sec-meta">${meta}</span></span>
+      </button>`;
+  }).join('');
+  let allRow = '';
+  if (mode === 'test') {
+    const b = best['all'];
+    allRow = `<button class="section-btn all" onclick="chooseSection('all')">
+        <span class="part-num">★</span>
+        <span><span class="sec-name">All Sections</span><span class="sec-meta">${ALL_COUNT} random questions from all ${QUESTIONS.length}${b !== undefined ? ` · Best: ${b}%` : ''}</span></span>
+      </button>`;
+  }
+  render(`
+    <h2 class="picker-title">${mode === 'study' ? '📖 Study' : '📝 Test'}: Pick a section</h2>
+    <p class="picker-sub">${mode === 'study' ? 'Tap a part to read it.' : 'Tap a part to start the test.'}</p>
+    ${rows}
+    ${allRow}`);
+}
+
+function chooseSection(id) {
+  sectionId = id;
+  if (mode === 'study') showStudy(id);
+  else startTest(id, false);
+}
+
+// ---------- STUDY ----------
+function showStudy(id) {
+  mode = 'study'; sectionId = id;
+  currentScreen = 'study';
+  setNav(true, true);
+  setProgressVisible(false);
+  const s = SECTIONS.find(x => x.id === id);
+  const idx = SECTIONS.indexOf(s);
+  const prev = SECTIONS[idx - 1], next = SECTIONS[idx + 1];
+  render(`
+    <div class="study">
+      <div class="study-part">Part ${s.id} of ${SECTIONS.length}</div>
+      <h2 class="study-title">${s.emoji} ${esc(s.title)}</h2>
+      ${s.html}
+    </div>
+    <button class="btn btn-success" onclick="startTest(${s.id}, false)">📝 Test this section</button>
+    <div class="study-nav">
+      ${prev ? `<button class="btn btn-outline" onclick="showStudy(${prev.id})">← Part ${prev.id}</button>` : ''}
+      ${next ? `<button class="btn btn-outline" onclick="showStudy(${next.id})">Part ${next.id} →</button>` : ''}
+    </div>`);
+}
+
+// ---------- TEST ----------
+function startTest(id, missedOnly, missedIds) {
+  mode = 'test'; sectionId = id;
+  lastMissedOnly = !!missedOnly;
+  let pool;
+  if (missedOnly) {
+    pool = QUESTIONS.filter(q => missedIds.includes(q.id));
+  } else if (id === 'all') {
+    pool = shuffle(QUESTIONS).slice(0, ALL_COUNT);
+  } else {
+    pool = QUESTIONS.filter(q => q.section === id);
+  }
+  quiz = shuffle(pool).map(prepareQuestion);
+  quizLabel = sectionName(id) + (missedOnly ? ' (missed only)' : '');
+  currentQ = 0; score = 0; results = [];
+  setNav(true, true);
+  setProgressVisible(true);
   showQuestion();
 }
+
 function showQuestion() {
+  currentScreen = 'question';
   answered = false;
-  const q = questions[currentQ];
-  document.getElementById('qNumber').textContent = `Question ${currentQ + 1} of ${questions.length}`;
-  document.getElementById('qText').textContent = q.q;
-  document.getElementById('progress').style.width = `${((currentQ) / questions.length) * 100}%`;
-  const optionsDiv = document.getElementById('options');
-  optionsDiv.innerHTML = '';
-  q.options.forEach((opt, i) => {
-    const btn = document.createElement('button');
-    btn.className = 'option';
-    btn.textContent = opt;
-    btn.onclick = () => selectAnswer(i);
-    optionsDiv.appendChild(btn);
-  });
-  document.getElementById('feedback').className = 'feedback';
-  document.getElementById('feedback').textContent = '';
-  document.getElementById('nextBtn').disabled = true;
-  document.getElementById('nextBtn').textContent = currentQ === questions.length - 1 ? 'See Results' : 'Next Question';
+  const q = quiz[currentQ];
+  setProgress(currentQ / quiz.length);
+  const opts = q.options.map((opt, i) =>
+    `<button class="option" data-i="${i}" onclick="selectAnswer(${i})">${esc(opt)}</button>`).join('');
+  render(`
+    <div class="question-number">${esc(quizLabel)} · Question ${currentQ + 1} of ${quiz.length}</div>
+    <div class="question-text">${esc(q.q)}</div>
+    <div class="options" id="options">${opts}</div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>${currentQ === quiz.length - 1 ? 'See Results' : 'Next Question'}</button>`);
 }
+
 function selectAnswer(idx) {
   if (answered) return;
   answered = true;
-  const q = questions[currentQ];
+  const q = quiz[currentQ];
   const options = document.querySelectorAll('.option');
   options.forEach(o => o.disabled = true);
-  if (idx === q.answer) {
-    score++;
-    options[idx].classList.add('correct');
-    showFeedback(true, q.explain);
-  } else {
-    options[idx].classList.add('incorrect');
-    options[q.answer].classList.add('correct');
-    showFeedback(false, q.explain);
-  }
-  document.getElementById('nextBtn').disabled = false;
-}
-function showFeedback(correct, explain) {
+  const correct = idx === q.answer;
+  if (correct) { score++; options[idx].classList.add('correct'); }
+  else { options[idx].classList.add('incorrect'); options[q.answer].classList.add('correct'); }
+  results.push({ qid: q.id, chosen: idx, options: q.options, answer: q.answer, correct });
   const fb = document.getElementById('feedback');
   fb.className = 'feedback show ' + (correct ? 'correct' : 'incorrect');
-  fb.textContent = (correct ? '✅ Correct! ' : '❌ Not quite. ') + explain;
+  fb.textContent = (correct ? '✅ Correct! ' : '❌ Not quite. ') + q.explain;
+  document.getElementById('nextBtn').disabled = false;
 }
+
 function nextQuestion() {
+  if (!answered) return;
   currentQ++;
-  if (currentQ < questions.length) {
-    showQuestion();
-  } else {
-    showScore();
-  }
+  if (currentQ < quiz.length) showQuestion();
+  else showScore();
 }
+
+function missedIds() {
+  return results.filter(r => !r.correct).map(r => r.qid);
+}
+
 function showScore() {
-  document.getElementById('quizScreen').classList.add('hidden');
-  document.getElementById('scoreScreen').classList.add('show');
-  document.getElementById('progress').style.width = '100%';
-  const pct = Math.round((score / questions.length) * 100);
-  const circle = document.getElementById('scoreCircle');
-  circle.textContent = pct + '%';
+  currentScreen = 'score';
+  setProgress(1);
+  const pct = Math.round((score / quiz.length) * 100);
   let msg, cls;
   if (pct >= 90) { msg = "Outstanding! 🌟"; cls = "great"; }
   else if (pct >= 75) { msg = "Great job! 🎉"; cls = "great"; }
   else if (pct >= 60) { msg = "Good work! Keep reviewing."; cls = "good"; }
   else { msg = "Keep studying — you've got this!"; cls = "okay"; }
-  circle.className = 'score-circle ' + cls;
-  document.getElementById('scoreMessage').textContent = msg;
-  document.getElementById('scoreDetail').textContent = `You got ${score} out of ${questions.length} correct.`;
+
+  const store = loadStore();
+  store.best = store.best || {};
+  const key = String(sectionId);
+  let bestNote = '';
+  if (!lastMissedOnly) {
+    if (store.best[key] === undefined || pct > store.best[key]) store.best[key] = pct;
+    saveStore(store);
+    bestNote = `<div class="best-note">Best score for ${esc(sectionName(sectionId))}: ${store.best[key]}%</div>`;
+  }
+  const missed = missedIds();
+  render(`
+    <div class="score-screen">
+      <div class="question-number">${esc(quizLabel)}</div>
+      <div class="score-circle ${cls}" id="scoreCircle">${pct}%</div>
+      <div class="score-message" id="scoreMessage">${msg}</div>
+      <div class="score-detail" id="scoreDetail">You got ${score} out of ${quiz.length} correct.</div>
+      ${bestNote}
+      ${missed.length ? `<button class="btn btn-warn" onclick="showReview()">🔎 Review missed questions (${missed.length})</button>` : `<p class="score-detail">No missed questions — perfect! 🎉</p>`}
+      ${missed.length ? `<button class="btn btn-primary" onclick='startTest(${JSON.stringify(sectionId)}, true, ${JSON.stringify(missed)})'>🔁 Retake missed only</button>` : ''}
+      <button class="btn btn-success" onclick="startTest(${JSON.stringify(sectionId)}, false)">Try Again</button>
+      ${sectionId !== 'all' ? `<button class="btn btn-outline" onclick="showStudy(${sectionId})">📖 Study this section</button>` : ''}
+      <button class="btn btn-outline" onclick="showPicker()">Choose another section</button>
+    </div>`);
 }
-function restartQuiz() {
-  document.getElementById('scoreScreen').classList.remove('show');
-  document.getElementById('startScreen').classList.remove('hidden');
-  document.getElementById('progress').style.width = '0%';
+
+function showReview() {
+  currentScreen = 'review';
+  const missed = results.filter(r => !r.correct);
+  const items = missed.map((r, i) => {
+    const q = QUESTIONS.find(x => x.id === r.qid);
+    return `<div class="review-item">
+      <div class="tag">${esc(sectionName(q.section))} · Missed ${i + 1} of ${missed.length}</div>
+      <div class="rq">${esc(q.q)}</div>
+      <div class="your">Your answer: ${esc(r.options[r.chosen])}</div>
+      <div class="right">Correct answer: ${esc(r.options[r.answer])}</div>
+      <div class="ex">${esc(q.explain)}</div>
+    </div>`;
+  }).join('');
+  render(`
+    <h2 class="picker-title">🔎 Missed Questions</h2>
+    <p class="picker-sub">${esc(quizLabel)}</p>
+    ${items}
+    <button class="btn btn-primary" onclick='startTest(${JSON.stringify(sectionId)}, true, ${JSON.stringify(missedIds())})'>🔁 Retake missed only</button>
+    <button class="btn btn-outline" onclick="showScore()">Back to results</button>`);
 }
+
+// ---------- NAV ----------
+// Tracks which screen is showing and where Back should go.
+function goBack() {
+  if (currentScreen === 'review') { currentScreen = 'score'; showScore(); return; }
+  if (currentScreen === 'picker') { goHome(); return; }
+  if (currentScreen === 'home') { return; }
+  // study, question, score -> section picker
+  showPicker();
+}
+
+goHome();
 </script>
 </body>
 </html>
