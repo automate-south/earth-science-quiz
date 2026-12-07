@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Earth Science Unit 3 Quiz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #1a5276 0%, #2e86ab 50%, #117a65 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+  }
+  .quiz-container {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    max-width: 520px;
+    width: 100%;
+    overflow: hidden;
+  }
+  .header {
+    background: linear-gradient(90deg, #1a5276, #2e86ab);
+    color: white;
+    padding: 24px 20px 16px;
+    text-align: center;
+  }
+  .header h1 { font-size: 1.4rem; margin-bottom: 4px; }
+  .header p { font-size: 0.85rem; opacity: 0.9; }
+  .progress-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.3);
+    margin-top: 12px;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: #f4d03f;
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+  .content { padding: 24px 20px; }
+  .question-number {
+    font-size: 0.8rem;
+    color: #7f8c8d;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .question-text {
+    font-size: 1.15rem;
+    color: #2c3e50;
+    line-height: 1.4;
+    margin-bottom: 20px;
+    font-weight: 600;
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    background: #f8f9fa;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 1rem;
+    color: #2c3e50;
+    text-align: left;
+  }
+  .option:hover { background: #e8f4fd; border-color: #2e86ab; }
+  .option.selected { background: #d4e6f1; border-color: #2e86ab; }
+  .option.correct { background: #d5f5e3; border-color: #27ae60; color: #1e8449; }
+  .option.incorrect { background: #fadbd8; border-color: #e74c3c; color: #c0392b; }
+  .option:disabled { cursor: default; }
+  .feedback {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: #d5f5e3; color: #1e8449; }
+  .feedback.incorrect { background: #fadbd8; color: #c0392b; }
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 16px;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: #2e86ab; color: white; }
+  .btn-primary:hover { background: #1a5276; }
+  .btn-primary:disabled { background: #bdc3c7; cursor: default; }
+  .btn-success { background: #27ae60; color: white; }
+  .btn-success:hover { background: #1e8449; }
+  .score-screen {
+    text-align: center;
+    padding: 20px 0;
+    display: none;
+  }
+  .score-screen.show { display: block; }
+  .score-circle {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: white;
+  }
+  .score-circle.great { background: linear-gradient(135deg, #27ae60, #2ecc71); }
+  .score-circle.good { background: linear-gradient(135deg, #f39c12, #f1c40f); }
+  .score-circle.okay { background: linear-gradient(135deg, #e67e22, #d35400); }
+  .score-message { font-size: 1.3rem; color: #2c3e50; margin-bottom: 8px; }
+  .score-detail { color: #7f8c8d; margin-bottom: 20px; }
+  .start-screen { text-align: center; padding: 30px 10px; }
+  .start-screen h2 { color: #1a5276; margin-bottom: 8px; font-size: 1.5rem; }
+  .start-screen p { color: #7f8c8d; margin-bottom: 20px; line-height: 1.5; }
+  .emoji { font-size: 3rem; margin-bottom: 12px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="quiz-container">
+  <div class="header">
+    <h1>Earth Science Quiz</h1>
+    <p>Unit 3: How Earth's Surface Is Formed</p>
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+  </div>
+  <div class="content">
+    <div class="start-screen" id="startScreen">
+      <div class="emoji">🌍</div>
+      <h2>Ready to Test Your Knowledge?</h2>
+      <p>Answer 18 questions about Earth's layers, rocks, minerals, plate tectonics, fossils, and soil. You can do it!</p>
+      <button class="btn btn-primary" onclick="startQuiz()">Start Quiz</button>
+    </div>
+    <div id="quizScreen" class="hidden">
+      <div class="question-number" id="qNumber"></div>
+      <div class="question-text" id="qText"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>Next Question</button>
+    </div>
+    <div class="score-screen" id="scoreScreen">
+      <div class="score-circle" id="scoreCircle">0</div>
+      <div class="score-message" id="scoreMessage"></div>
+      <div class="score-detail" id="scoreDetail"></div>
+      <button class="btn btn-success" onclick="restartQuiz()">Try Again</button>
+    </div>
+  </div>
+</div>
+<script>
+const questions = [
+  {q: "What is the outermost layer of Earth?", options: ["Mantle", "Crust", "Outer Core", "Inner Core"], answer: 1, explain: "The crust is the thin, solid, outermost layer of Earth."},
+  {q: "Which layer of Earth is the thickest?", options: ["Crust", "Inner Core", "Mantle", "Outer Core"], answer: 2, explain: "The mantle is the thickest layer, about 2,900 km thick."},
+  {q: "What is a mineral?", options: ["Any solid found in nature", "A naturally occurring inorganic solid with a definite chemical composition and crystal structure", "A type of rock", "Living material in the soil"], answer: 1, explain: "Minerals are naturally occurring, inorganic solids with a definite chemical composition and organized crystal structure."},
+  {q: "Which mineral is the softest (hardness of 1)?", options: ["Quartz", "Feldspar", "Talc", "Calcite"], answer: 2, explain: "Talc is the softest mineral with a hardness of 1."},
+  {q: "What happens when you add acid to calcite?", options: ["It turns pink", "It bubbles", "It becomes harder", "Nothing"], answer: 1, explain: "Calcite bubbles when acid is added — a key identifying property!"},
+  {q: "Igneous rocks form when...", options: ["Sediments are compacted", "Existing rocks are changed by heat and pressure", "Magma or lava cools and hardens", "Fossils are buried"], answer: 2, explain: "Igneous rocks form when magma or lava cools and hardens. Examples: granite, basalt."},
+  {q: "Which type of rock often contains fossils?", options: ["Igneous", "Metamorphic", "Sedimentary", "All of them equally"], answer: 2, explain: "Sedimentary rocks often contain layers and fossils."},
+  {q: "Marble is an example of which type of rock?", options: ["Igneous", "Sedimentary", "Metamorphic", "Mineral"], answer: 2, explain: "Marble, slate, and gneiss are metamorphic rocks formed by heat and pressure."},
+  {q: "Weathering is the process of...", options: ["Moving sediments", "Breaking rocks into smaller pieces", "Dropping sediments in a new place", "Melting rock into magma"], answer: 1, explain: "Weathering = BREAKS DOWN. Erosion = MOVES. Deposition = DROPS."},
+  {q: "Ice wedging is an example of which type of weathering?", options: ["Chemical weathering", "Mechanical (physical) weathering", "Biological weathering", "Deposition"], answer: 1, explain: "Ice wedging is mechanical weathering — water freezes, expands, and breaks rocks without changing their composition."},
+  {q: "What did Alfred Wegener propose?", options: ["The rock cycle", "Continental drift and Pangaea", "The law of superposition", "How soil forms"], answer: 1, explain: "Wegener proposed continental drift — that continents were once joined in a supercontinent called Pangaea."},
+  {q: "At a divergent plate boundary, plates...", options: ["Move toward each other", "Slide past each other", "Move away from each other", "Stay still"], answer: 2, explain: "Divergent = plates move AWAY. This forms mid-ocean ridges, rift valleys, and new crust."},
+  {q: "What can form at a convergent plate boundary?", options: ["Only earthquakes", "Mountains, volcanoes, trenches, and earthquakes", "Only new crust", "River deltas"], answer: 1, explain: "Convergent boundaries (plates move TOWARD each other) can form mountains, volcanoes, trenches, and earthquakes."},
+  {q: "According to the Law of Superposition, in undisturbed rock layers the bottom layers are...", options: ["Youngest", "Oldest", "The same age as the top", "Made of igneous rock"], answer: 1, explain: "Bottom layers = OLDEST. Top layers = YOUNGEST."},
+  {q: "Finding shark teeth in an area that is now dry land suggests...", options: ["The area was always dry", "The area was once covered by water", "Sharks lived on land", "The soil is sandy"], answer: 1, explain: "Fossils can show that an area was once covered by water."},
+  {q: "Which soil type has the largest particles and drains water quickly?", options: ["Clay", "Loam", "Sandy soil", "Humus"], answer: 2, explain: "Sandy soil has the largest particles, drains quickly, and does not hold much water."},
+  {q: "Which soil is best for growing plants?", options: ["Sandy soil", "Clay", "Loam", "Rock"], answer: 2, explain: "Loam is a mixture of particle sizes that holds nutrients and water while allowing drainage — best for growing plants."},
+  {q: "What is humus?", options: ["The hardest mineral", "Decomposed organic matter from plants and animals", "A type of metamorphic rock", "Liquid iron in the core"], answer: 1, explain: "Humus is the broken-down remains of plants and animals. It adds nutrients and helps soil hold water."}
+];
+let currentQ = 0;
+let score = 0;
+let answered = false;
+function startQuiz() {
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.remove('hidden');
+  currentQ = 0;
+  score = 0;
+  showQuestion();
+}
+function showQuestion() {
+  answered = false;
+  const q = questions[currentQ];
+  document.getElementById('qNumber').textContent = `Question ${currentQ + 1} of ${questions.length}`;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('progress').style.width = `${((currentQ) / questions.length) * 100}%`;
+  const optionsDiv = document.getElementById('options');
+  optionsDiv.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(i);
+    optionsDiv.appendChild(btn);
+  });
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('nextBtn').disabled = true;
+  document.getElementById('nextBtn').textContent = currentQ === questions.length - 1 ? 'See Results' : 'Next Question';
+}
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[currentQ];
+  const options = document.querySelectorAll('.option');
+  options.forEach(o => o.disabled = true);
+  if (idx === q.answer) {
+    score++;
+    options[idx].classList.add('correct');
+    showFeedback(true, q.explain);
+  } else {
+    options[idx].classList.add('incorrect');
+    options[q.answer].classList.add('correct');
+    showFeedback(false, q.explain);
+  }
+  document.getElementById('nextBtn').disabled = false;
+}
+function showFeedback(correct, explain) {
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback show ' + (correct ? 'correct' : 'incorrect');
+  fb.textContent = (correct ? '✅ Correct! ' : '❌ Not quite. ') + explain;
+}
+function nextQuestion() {
+  currentQ++;
+  if (currentQ < questions.length) {
+    showQuestion();
+  } else {
+    showScore();
+  }
+}
+function showScore() {
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('scoreScreen').classList.add('show');
+  document.getElementById('progress').style.width = '100%';
+  const pct = Math.round((score / questions.length) * 100);
+  const circle = document.getElementById('scoreCircle');
+  circle.textContent = pct + '%';
+  let msg, cls;
+  if (pct >= 90) { msg = "Outstanding! 🌟"; cls = "great"; }
+  else if (pct >= 75) { msg = "Great job! 🎉"; cls = "great"; }
+  else if (pct >= 60) { msg = "Good work! Keep reviewing."; cls = "good"; }
+  else { msg = "Keep studying — you've got this!"; cls = "okay"; }
+  circle.className = 'score-circle ' + cls;
+  document.getElementById('scoreMessage').textContent = msg;
+  document.getElementById('scoreDetail').textContent = `You got ${score} out of ${questions.length} correct.`;
+}
+function restartQuiz() {
+  document.getElementById('scoreScreen').classList.remove('show');
+  document.getElementById('startScreen').classList.remove('hidden');
+  document.getElementById('progress').style.width = '0%';
+}
+</script>
+</body>
+</html>
